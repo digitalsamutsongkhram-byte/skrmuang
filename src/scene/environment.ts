@@ -224,7 +224,7 @@ export function buildEnvironment(
   landShape.lineTo(34, 68); // North tip 10 นางตะเคียน
   landShape.lineTo(10, 68);
   landShape.lineTo(-14, 50); // North 8 คลองเขิน
-  landShape.lineTo(-34, 34); // NW 4 บ้านปรก
+  landShape.lineTo(-42, 38); // NW 4 บ้านปรก & วัดช่องลม
   landShape.lineTo(-60, 14); // West 2 บางขันแตก
   landShape.lineTo(-66, -48);
 
@@ -293,10 +293,13 @@ export function buildEnvironment(
   addPath(0, -5, -18, -24, 2.0);
   addPath(-18, -24, -4, -40, 2.0);
   addPath(-4, -40, 24, -56, 2.0);
-  addPath(16, -4, 38, -32, 2.0);
+  addPath(16, -4, 31, -12, 2.2);
+  addPath(31, -12, 38, -32, 2.0);
   addPath(16, -4, 29, 11, 2.0);
   addPath(38, -32, 50, -6, 2.0);
   addPath(0, -5, -24, -6, 2.0);
+  addPath(-18, -24, -38, -20, 2.2);
+  addPath(-38, -20, -24, -6, 2.0);
   addPath(-24, -6, -46, 4, 2.0);
   addPath(-46, 4, -52, 36, 2.0);
   addPath(0, 36, -14, 36, 2.0);
@@ -374,11 +377,11 @@ export function buildEnvironment(
     // Perimeter south road trees
     [-58, 51], [-44, 51], [-30, 51], [-18, 51], [18, 51], [30, 51], [44, 51], [58, 51],
     // West & North perimeter grove
-    [-60, 22], [-58, -12], [-48, -28], [-34, -36], [-18, -46], [8, -56], [38, -56], [52, -38],
+    [-60, 22], [-58, -12], [-52, -26], [-34, -36], [-18, -46], [8, -56], [38, -56], [52, -38],
     // East & Farm perimeter
     [58, -20], [56, 10], [54, 28], [32, 42], [22, 44], [-24, 44],
     // Inner campus shade trees
-    [-12, 8], [14, 15], [-15, 22], [15, 22], [6, -24], [-14, -14], [28, -16], [-36, -14],
+    [-12, 8], [14, 15], [-15, 22], [15, 22], [6, -24], [-14, -14], [22, -22], [-50, -12],
     [40, 6], [-38, 22], [-40, 44], [4, -28],
   ];
 

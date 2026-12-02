@@ -10,6 +10,7 @@ import {
   buildCanteen,
   buildEntranceGate,
   buildFlagpoleAndLawn,
+  buildLibraryComplex,
   buildMultipurposeDome,
   buildOfficeBuilding,
   buildTambonBuilding,
@@ -257,6 +258,10 @@ export class SchoolMapScene {
 
       if (loc.id === 'office') {
         group = buildOfficeBuilding(ctx);
+      } else if (loc.id === 'library-provincial') {
+        group = buildLibraryComplex('provincial', ctx);
+      } else if (loc.id === 'library-chalerm') {
+        group = buildLibraryComplex('chalerm', ctx);
       } else if (loc.category === 'tambon' && loc.number) {
         const variant = tambonVariants[loc.number] || 'cottage';
         group = buildTambonBuilding(loc.number, loc.shortName, loc.accentColor, variant, ctx);

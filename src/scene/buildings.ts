@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   createBasketballCourtTexture,
+  createLibrarySignTexture,
   createOfficeSignTexture,
   createSchoolSignTexture,
   createTambonPlaqueTexture,
@@ -841,3 +842,162 @@ export function buildOfficeBuilding(ctx: BuildingBuildContext): THREE.Group {
   tagShadows(group, ctx.enableShadows);
   return group;
 }
+
+/**
+ * อาคารห้องสมุดประชาชน + โบสถ์/เจดีย์วัดใกล้เคียง (วัดเพชรสมุทรวรวิหาร / วัดช่องลม)
+ */
+export function buildLibraryComplex(
+  variant: 'provincial' | 'chalerm',
+  ctx: BuildingBuildContext,
+): THREE.Group {
+  const group = new THREE.Group();
+  addContactShadow(group, 18, 12, ctx.contactShadowTex);
+
+  const isProvincial = variant === 'provincial';
+  const libX = isProvincial ? -2.2 : 2.2;
+  const templeX = isProvincial ? 4.6 : -4.6;
+
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.84, metalness: 0.02 });
+  const roofHex = isProvincial ? 0x0f766e : 0x7e22ce;
+  const trimMat = new THREE.MeshStandardMaterial({ color: roofHex, roughness: 0.45, metalness: 0.12 });
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.78 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.25, metalness: 0.75 });
+  const templeRoofMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45, flatShading: true });
+  const winMat = makeWindowMaterial(ctx.registry, 0xbae6fd);
+  const bulbMat = makeBulbMaterial(ctx.registry, 0xfef08a);
+
+  // 1. Library Building
+  const libGroup = new THREE.Group();
+  libGroup.position.set(libX, 0, 0);
+
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.45, 6.8), baseMat);
+  plinth.position.y = 0.22;
+  libGroup.add(plinth);
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(7.8, 4.2, 5.6), wallMat);
+  body.position.y = 0.45 + 2.1;
+  libGroup.add(body);
+
+  // Wide reading room glass bays on front & back
+  for (const wx of [-2.3, 2.3]) {
+    const winF = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 0.16), winMat);
+    winF.position.set(wx, 2.55, 2.84);
+    libGroup.add(winF);
+    const winB = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 0.16), winMat);
+    winB.position.set(wx, 2.55, -2.84);
+    libGroup.add(winB);
+  }
+
+  // Front double glass library door
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.6, 0.2), trimMat);
+  doorFrame.position.set(0, 1.75, 2.85);
+  libGroup.add(doorFrame);
+  const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.24), winMat);
+  doorGlass.position.set(0, 1.75, 2.86);
+  libGroup.add(doorGlass);
+
+  // Two-tier Library Roof
+  const mainRoof = createPitchedRoof(6.6, 2.3, 8.4, roofHex);
+  mainRoof.rotation.y = Math.PI / 2;
+  mainRoof.position.y = 4.65;
+  libGroup.add(mainRoof);
+
+  const gable = createPitchedRoof(3.8, 1.6, 2.4, roofHex);
+  gable.position.set(0, 4.65, 2.1);
+  libGroup.add(gable);
+
+  const ridge = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.18, 0.2), goldMat);
+  ridge.position.set(0, 7.0, 0);
+  libGroup.add(ridge);
+
+  // Open-book decorative sculpture above entrance
+  const bookLeft = new THREE.Mesh(
+    new THREE.BoxGeometry(0.95, 0.65, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }),
+  );
+  bookLeft.rotation.y = 0.25;
+  bookLeft.position.set(-0.42, 5.45, 4.08);
+  libGroup.add(bookLeft);
+  const bookRight = new THREE.Mesh(
+    new THREE.BoxGeometry(0.95, 0.65, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }),
+  );
+  bookRight.rotation.y = -0.25;
+  bookRight.position.set(0.42, 5.45, 4.08);
+  libGroup.add(bookRight);
+
+  // Library Signboard
+  const signTex = createLibrarySignTexture(
+    isProvincial ? 'ห้องสมุดประชาชนจังหวัดสมุทรสงคราม' : 'ห้องสมุดประชาชนเฉลิมราชกุมารีฯ',
+    isProvincial ? 'ใกล้วัดเพชรสมุทรวรวิหาร' : 'ในบริเวณวัดช่องลม · อ.เมืองฯ',
+    isProvincial ? '#0F766E' : '#6B21A8',
+    ctx.maxAnisotropy,
+  );
+  const sign = new THREE.Mesh(
+    new THREE.BoxGeometry(5.2, 1.15, 0.16),
+    new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35 }),
+  );
+  sign.position.set(0, 3.95, 3.1);
+  libGroup.add(sign);
+
+  const libBulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), bulbMat);
+  libBulb.position.set(0, 3.2, 3.2);
+  libGroup.add(libBulb);
+
+  group.add(libGroup);
+
+  // 2. Adjacent Thai Temple Landmark (วัดเพชรสมุทรวรวิหาร / วัดช่องลม)
+  const templeGroup = new THREE.Group();
+  templeGroup.position.set(templeX, 0, -0.4);
+
+  const tBase = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.5, 5.4), baseMat);
+  tBase.position.y = 0.25;
+  templeGroup.add(tBase);
+
+  const ubosot = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.7, 4.2), wallMat);
+  ubosot.position.y = 0.5 + 1.35;
+  templeGroup.add(ubosot);
+
+  // Multi-tiered Thai temple roof
+  const tRoof1 = createPitchedRoof(4.2, 1.4, 4.6, 0xdc2626);
+  tRoof1.position.set(0, 3.2, 0);
+  templeGroup.add(tRoof1);
+
+  const tRoof2 = createPitchedRoof(3.0, 1.2, 3.4, 0x0284c7);
+  tRoof2.position.set(0, 3.9, 0);
+  templeGroup.add(tRoof2);
+
+  // Golden Chofah finials
+  for (const cz of [-2.1, 2.1]) {
+    const chofah = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.9, 5), goldMat);
+    chofah.position.set(0, 5.35, cz);
+    templeGroup.add(chofah);
+  }
+
+  // Golden Chedi Stupa beside Ubosot
+  const chediBase = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.9, 8), wallMat);
+  chediBase.position.set(0, 0.45, 3.5);
+  templeGroup.add(chediBase);
+  const chediBell = new THREE.Mesh(new THREE.ConeGeometry(0.82, 2.3, 12), goldMat);
+  chediBell.position.set(0, 2.0, 3.5);
+  templeGroup.add(chediBell);
+  const chediSpire = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.3, 8), goldMat);
+  chediSpire.position.set(0, 3.6, 3.5);
+  templeGroup.add(chediSpire);
+
+  // Temple lantern
+  const tLamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), bulbMat);
+  tLamp.position.set(0, 2.9, 2.4);
+  templeGroup.add(tLamp);
+
+  // Keep templeRoofMat referenced cleanly
+  tRoof1.material = templeRoofMat;
+  group.add(templeGroup);
+
+  addPointLight(group, libX, 3.2, 4.2, 0xffd166, 2.4, 22, ctx.registry);
+  addPointLight(group, templeX, 3.0, 3.4, 0xfde68a, 1.8, 18, ctx.registry);
+
+  tagShadows(group, ctx.enableShadows);
+  return group;
+}
+

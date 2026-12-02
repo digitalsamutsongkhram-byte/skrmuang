@@ -259,3 +259,35 @@ export function createContactShadowTexture(): THREE.CanvasTexture {
   tex.needsUpdate = true;
   return tex;
 }
+
+export function createLibrarySignTexture(
+  title: string,
+  subtitle: string,
+  bgHex: string,
+  maxAnisotropy: number,
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 176;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, 768, 176);
+
+  ctx.strokeStyle = '#FBBF24';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(10, 10, 748, 156);
+
+  ctx.fillStyle = '#FDE68A';
+  ctx.font = 'bold 26px "Prompt", "Noto Sans Thai", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(subtitle, 384, 56);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 34px "Prompt", "Noto Sans Thai", sans-serif';
+  ctx.fillText(title, 384, 114);
+
+  return finalizeColorTexture(canvas, maxAnisotropy);
+}
+
